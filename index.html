@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+		<title></title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+		<meta property="og:title" content="">
+		<meta property="og:description" content="">
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta property="og:image" content="preview.jpg">
+		<style type="text/css" title="Default">
+			/* fullscreen */
+			html {
+				height:100%;
+			}
+			body {
+				height:100%;
+				margin: 0px;
+				background: black;
+				color: white;
+				overflow:hidden; /* disable scrollbars */
+				-webkit-tap-highlight-color: rgba(0, 0, 0, 0); /* remove highlight on tab for iOS/Android */
+			}
+			/* fix for scroll bars on webkit & >=Mac OS X Lion */
+			::-webkit-scrollbar {
+				background-color: rgba(0,0,0,0.5);
+				width: 0.75em;
+				height: 0.75em;
+			}
+			::-webkit-scrollbar-thumb {
+				background-color:  rgba(255,255,255,0.5);
+			}
+		</style>
+	<style>
+#tour-nav, #tour-nav * {box-sizing:border-box; font-family:Arial,sans-serif;}
+#tour-nav {position:fixed; z-index:10000; top:16px; left:16px; color:#fff; max-width:calc(100% - 32px);}
+#tour-nav button {font:inherit; cursor:pointer; color:inherit; border:0; text-align:left;}
+#tour-nav-toggle {background:#171717; border-radius:8px; padding:12px 16px; font-size:14px;}
+#tour-nav-panel {margin-top:8px; width:360px; max-width:100%; max-height:calc(100vh - 90px); max-height:calc(100dvh - 90px); overflow:auto; background:rgba(20,20,20,.96); border-radius:12px; padding:12px;}
+#tour-nav-panel[hidden] {display:none;}
+#tour-nav .tour-reset {margin-bottom:6px;}
+#tour-nav details {border-top:1px solid #444; padding:8px 0;}
+#tour-nav summary {cursor:pointer; padding:10px 8px; font-weight:bold; font-size:15px;}
+#tour-nav .tour-room {display:block; width:100%; padding:10px 12px; border-radius:6px; background:transparent; font-size:14px; line-height:1.35;}
+#tour-nav .tour-room:hover, #tour-nav .tour-room:focus-visible {background:#444;}
+#tour-nav .tour-room[aria-current="location"] {background:#fff; color:#151515;}
+#tour-nav button:focus-visible, #tour-nav summary:focus-visible {outline:2px solid #8cc4ff; outline-offset:2px;}
+@media(max-width:640px){#tour-nav{top:10px;left:10px;max-width:calc(100% - 20px);} #tour-nav-panel{width:280px;max-height:calc(100vh - 75px);max-height:calc(100dvh - 75px);}}
+</style>
+<style>
+.floor-row{display:flex;align-items:center;gap:4px}.floor-row .floor-entry{flex:1;font-weight:bold}.floor-expand{background:#333;border-radius:6px;padding:10px 15px}.floor-rooms{padding-left:8px}.tour-floor{border-top:1px solid #444;padding:5px 0}#tour-nav .tour-reset[aria-current="location"]{background:transparent;color:inherit;}#tour-dev{position:fixed;right:12px;bottom:12px;z-index:10001;background:#171717;color:white;padding:12px;border-radius:10px;font:13px Arial,sans-serif;width:270px;max-width:calc(100% - 24px);max-height:70vh;overflow:auto;box-sizing:border-box}#tour-dev[hidden]{display:none}#tour-dev button,#tour-dev select{font:inherit;margin:4px 0;padding:7px;cursor:pointer}#tour-dev textarea{width:100%;height:90px;box-sizing:border-box}#tour-dev pre{white-space:pre-wrap}#tour-dev-toggle{position:fixed;right:12px;top:12px;z-index:10001;padding:10px;background:#171717;color:white;border:0;border-radius:8px;cursor:pointer}#tour-dev-toggle[hidden]{display:none}
+</style><style>
+#tour-map{border-top:1px solid #444;margin-top:12px;padding-top:12px}#tour-map[hidden]{display:none}#tour-map-title{font-size:14px;font-weight:bold;margin-bottom:8px}#tour-map-host svg{display:block;width:100%;height:auto;max-height:340px;background:#fff;border-radius:6px}#tour-map-status{font-size:12px;color:#ccc;margin:8px 0}#tour-map-host .map-hit{cursor:pointer;opacity:.15!important}#tour-map-host .map-hit.active{opacity:1!important}
+@media (hover:hover) and (pointer:fine){#tour-map-host .map-hit:hover{opacity:1!important}}
+#tour-map-host .map-hit:focus-visible{opacity:1!important}
+#tour-map-host .map-hit{transition:opacity 150ms ease}#tour-map-host .map-hit:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+#tour-map-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#tour-map-title{margin:0}
+#tour-map-expand,#tour-map-close{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px;background:#333;color:#fff;border:0;border-radius:8px;cursor:pointer}
+#tour-map-expand:disabled{opacity:.35;cursor:default}
+#tour-map-host .map-hit{transform-box:fill-box;transform-origin:center;scale:1.5}
+#tour-map-dialog{box-sizing:border-box;width:min(960px,calc(100% - 32px));max-width:none;max-height:calc(100% - 32px);max-height:calc(100dvh - 32px);padding:16px;border:0;border-radius:14px;background:#171717;color:#fff;font:14px Arial,sans-serif;overflow:auto}
+#tour-map-dialog::backdrop{background:rgba(0,0,0,.75)}
+#tour-map-dialog[open]{display:flex;flex-direction:column;gap:10px}
+#tour-map-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#tour-map-dialog #tour-map-host svg{width:100%;height:auto;max-height:calc(100vh - 145px);max-height:calc(100dvh - 145px)}
+@media(max-width:640px){
+#tour-map-dialog{width:calc(100% - 12px);max-height:calc(100dvh - 12px);padding:10px;overflow:hidden}
+#tour-map-dialog-header{flex-shrink:0}
+#tour-map-dialog-body{min-width:0;min-height:0;overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-height:calc(100dvh - 94px)}
+#tour-map-dialog #tour-map-host{width:100%;min-width:680px}
+#tour-map-dialog #tour-map-host svg{width:100%;height:auto;max-height:none;max-width:none;touch-action:pan-x pan-y}
+#tour-map-host svg{max-height:260px}
+#tour-map-dialog-header::after{content:''}
+}
+</style><style>#tour-intro{box-sizing:border-box;width:min(440px,calc(100% - 32px));border:1px solid #444;border-radius:16px;background:#171717;color:white;padding:28px;font:15px/1.5 Arial,sans-serif;max-height:90dvh;overflow:auto}#tour-intro::backdrop{background:rgba(0,0,0,.52)}#tour-intro h2{font-size:23px;margin:0 0 16px}#tour-intro ul{padding-left:20px;margin:0 0 20px}#tour-intro li{margin:10px 0}#tour-intro button{width:100%;padding:13px;border:0;border-radius:8px;background:#fff;color:#171717;font:bold 15px Arial;cursor:pointer}</style></head>
+	<body>
+<!-- - - - - - - 8<- - - - - - cut here - - - - - 8<- - - - - - - -->
+		<script type="text/javascript" src="pano2vr_player.js?ts=70032145">
+		</script>
+		<div id="container" style="width:100%;height:100%;overflow:hidden;">
+		<br>Loading...<br><br>
+		</div>
+		<script type="text/javascript">
+		function parseParams(paramsString, params) {
+			paramsString = paramsString.substring(1);
+			var firstSeparatorPos = paramsString.indexOf(",");
+			if (firstSeparatorPos != -1) {
+				params.startNode = paramsString.slice(0, firstSeparatorPos);
+				var viewingParamsString = paramsString.slice(firstSeparatorPos + 1);
+				var viewingParams = viewingParamsString.split(",");
+				if (viewingParams.length >= 3) {
+					var startView = {};
+					startView["pan"] = viewingParams[0];
+					startView["tilt"] = viewingParams[1];
+					startView["fov"] = viewingParams[2];
+					if (viewingParams.length >= 4) {
+						startView["projection"] = viewingParams[3];
+					}
+					params.startView = startView;
+				}
+			} else {
+				params.startNode = paramsString;
+				params.startView = "";
+			}
+		}
+		var params = {};
+		parseParams(document.location.hash, params);
+		var startNode = params.startNode;
+		var startView = params.startView;
+		if (("onhashchange" in window) && (!(/MSIE (\d+\.\d+);/.test(navigator.userAgent)))) {
+			window.onhashchange = function () {
+				parseParams(window.location.hash, params);
+				pano.openNext('{' + params.startNode + '}', params.startView);
+			}
+		} else {
+			var lastHash = window.location.hash;
+			window.setInterval(function () {
+				if (window.location.hash != lastHash) {
+					lastHash = window.location.hash;
+					parseParams(window.location.hash, params);
+					pano.openNext('{' + params.startNode + '}', params.startView);
+				}
+			}, 100);
+		}
+			// create the panorama player with the container
+			pano=new pano2vrPlayer("container");
+			pano.startNode = startNode;
+			pano.startView = startView;
+			pano.setQueryParameter("ts=70032145")
+			// load the configuration
+			window.addEventListener("load", function() {
+				pano.readConfigUrlAsync("pano.xml?ts=70032150");
+			});
+			if (window.navigator.userAgent.match(/Safari/i)) {
+				// fix for white borders, rotation on iPhone
+				function iosHfix(e) {
+					window.scrollTo(0, 1);
+					var container=document.getElementById("container");
+					var oh=container.offsetHeight;
+					document.documentElement.style.setProperty('height', '100vh');
+					if (oh!=container.offsetHeight) {
+						container.style.setProperty('height',"100%");
+					} else {
+						container.style.setProperty('height',window.innerHeight+"px");
+					}
+					window.scrollTo(0, 0);
+					pano.setViewerSize(container.offsetWidth, container.offsetHeight);
+				};
+				setTimeout(iosHfix,0);
+				setTimeout(iosHfix,100);
+				window.addEventListener("resize", function() {
+					setTimeout(iosHfix,0);
+					// hide toolbar on iPad happens with a delay
+					setTimeout(iosHfix,500);
+					setTimeout(iosHfix,1000);
+					setTimeout(iosHfix,2000);
+				});
+			}
+		</script>
+		<noscript>
+			<p><b>Please enable Javascript!</b></p>
+		</noscript>
+<!-- - - - - - - 8<- - - - - - cut here - - - - - 8<- - - - - - - -->
+	<nav id="tour-nav" aria-label="Навигация по туру"><button type="button" id="tour-nav-toggle" aria-expanded="false" aria-controls="tour-nav-panel">☰ Навигация</button><div id="tour-nav-panel" hidden><button type="button" class="tour-room tour-reset" data-node="node70" data-nodes="node70">← Начать сначала</button><section class="tour-floor"><div class="floor-row"><button type="button" class="tour-room floor-entry" data-node="node5" data-nodes="node5">1 этаж</button><button type="button" class="floor-expand" aria-label="Помещения: 1 этаж" aria-expanded="false" aria-controls="floor-1">▾</button></div><div id="floor-1" class="floor-rooms" hidden><button type="button" class="tour-room" data-node="node1" data-nodes="node1 node4 node3 node2">Ресепшен/вход</button><button type="button" class="tour-room" data-node="node9" data-nodes="node9 node8 node10">Буткемп Токсово</button><button type="button" class="tour-room" data-node="node11" data-nodes="node11 node7 node12 node13">Площадь Победы</button><button type="button" class="tour-room" data-node="node14" data-nodes="node14 node6 node15 node16">Площадь Восстания</button><button type="button" class="tour-room" data-node="node73" data-nodes="node73">Ул. Миллионная соло</button><button type="button" class="tour-room" data-node="node72" data-nodes="node72">Ул. Миллионная дуо</button><button type="button" class="tour-room" data-node="node75" data-nodes="node75 node76">Ул. Миллионная трио</button></div></section><section class="tour-floor"><div class="floor-row"><button type="button" class="tour-room floor-entry" data-node="node81" data-nodes="node81">2 этаж</button><button type="button" class="floor-expand" aria-label="Помещения: 2 этаж" aria-expanded="false" aria-controls="floor-2">▾</button></div><div id="floor-2" class="floor-rooms" hidden><button type="button" class="tour-room" data-node="node82" data-nodes="node82 node83">Лаунж</button><button type="button" class="tour-room" data-node="node84" data-nodes="node84 node85">Рубинштейна</button></div></section><section class="tour-floor"><div class="floor-row"><button type="button" class="tour-room floor-entry" data-node="node91" data-nodes="node91">3 этаж</button><button type="button" class="floor-expand" aria-label="Помещения: 3 этаж" aria-expanded="false" aria-controls="floor-3">▾</button></div><div id="floor-3" class="floor-rooms" hidden><button type="button" class="tour-room" data-node="node97" data-nodes="node97">Невский проспект соло</button><button type="button" class="tour-room" data-node="node93" data-nodes="node93">Невский проспект дуо</button><button type="button" class="tour-room" data-node="node114" data-nodes="node114 node115">Невский проспект трио</button><button type="button" class="tour-room" data-node="node98" data-nodes="node98 node99">Буткемп Адмиралтейская</button><button type="button" class="tour-room" data-node="node105" data-nodes="node105 node106 node109 node110 node107 node108">Дворцовая площадь</button><button type="button" class="tour-room" data-node="node94" data-nodes="node94 node95">Розовая комната (комната PS5)</button><button type="button" class="tour-room" data-node="node112" data-nodes="node112">Аничков мост (комната PS5)</button><button type="button" class="tour-room" data-node="node117" data-nodes="node117">Зеленый мост (комната PS5)</button><button type="button" class="tour-room" data-node="node71" data-nodes="node71">Красный мост (комната PS5)</button></div></section><section id="tour-map"><div id="tour-map-heading"><div id="tour-map-title">План этажа</div><button id="tour-map-expand" type="button" disabled aria-label="Увеличить карту" title="Увеличить карту" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8l-5-5m13 5 5-5M8 16l-5 5m13-5 5 5"/></svg></button></div><div id="tour-map-host"></div><div id="tour-map-status" aria-live="polite"></div></section></div></nav><dialog id="tour-map-dialog" aria-labelledby="tour-map-dialog-title"><div id="tour-map-dialog-header"><strong id="tour-map-dialog-title">План этажа</strong><button type="button" id="tour-map-close" aria-label="Закрыть карту" title="Закрыть карту">✕</button></div><div id="tour-map-dialog-body"></div></dialog><button id="tour-dev-toggle" hidden type="button">DEV</button><aside id="tour-dev" hidden><strong>Настройка камеры</strong><pre id="dev-live">Загрузка…</pre><label>Тип ракурса <select id="dev-type"><option value="room">Вход из меню</option><option value="transition">Переход из предыдущего нода</option></select></label><button id="dev-save" type="button">Сохранить ракурс</button><button id="dev-copy" type="button">Копировать всё</button><button id="dev-clear" type="button">Очистить</button><div id="dev-status" aria-live="polite"></div><textarea id="dev-output" readonly aria-label="Сохранённые ракурсы"></textarea></aside><script>
+(function(){
+const panel=document.getElementById('tour-nav-panel'),toggle=document.getElementById('tour-nav-toggle'),compact=matchMedia('(max-width:640px)');
+function setOpen(open){panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'× Скрыть навигацию':'☰ Навигация';}
+function expand(section,open){if(open)panel.querySelectorAll('.tour-floor').forEach(other=>{if(other!==section)expand(other,false);});const b=section.querySelector('.floor-expand');section.querySelector('.floor-rooms').hidden=!open;b.setAttribute('aria-expanded',String(open));b.textContent=open?'▴':'▾';}
+setOpen(!compact.matches);if(!compact.matches)expand(panel.querySelector('.tour-floor'),true);
+toggle.onclick=()=>setOpen(panel.hidden);
+let current='',previous='';
+const roomViews={"node94":{"pan":98.67,"tilt":-1.98,"fov":100.0},"node5":{"pan":105.0,"tilt":-5.69,"fov":100.0},"node73":{"pan":-1.86,"tilt":-32.9,"fov":100.0},"node72":{"pan":179.19,"tilt":-23.39,"fov":100.0},"node75":{"pan":1.72,"tilt":-13.1,"fov":100.0},"node82":{"pan":40.86,"tilt":-12.93,"fov":120.0},"node91":{"pan":-20.55,"tilt":-9.77,"fov":120.0},"node97":{"pan":7.76,"tilt":-17.38,"fov":100.0},"node93":{"pan":3.01,"tilt":-18.73,"fov":100.0},"node98":{"pan":-156.53,"tilt":-11.04,"fov":100.0},"node105":{"pan":-57.68,"tilt":-7.6,"fov":100.0},"node96":{"pan":-157.6,"tilt":-6.76,"fov":120.0},"node112":{"pan":-54.18,"tilt":-19.31,"fov":120.0},"node114":{"pan":-144.84,"tilt":-13.01,"fov":120.0},"node117":{"pan":-54.91,"tilt":-18.2,"fov":120.0},"node71":{"pan":53.45,"tilt":-14.72,"fov":120.0},"node118":{"pan":69.26,"tilt":-15.93,"fov":120.0},"node11":{"pan":179.34,"tilt":-9.32,"fov":100.0}};
+function goToNode(n){pano.openNext('{'+n+'}',roomViews[n]||'');if(compact.matches)setOpen(false);}
+function sync(){let n=String(pano.getCurrentNode()||'').replace(/[{}]/g,'');if(!n||n===current)return;previous=current;current=n;let active=null;panel.querySelectorAll('[data-nodes]').forEach(b=>{if(b.dataset.nodes.split(' ').includes(n)){b.setAttribute('aria-current','location');active=b;}else b.removeAttribute('aria-current');});if(active){let section=active.closest('.tour-floor');if(section)expand(section,true);}}
+panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('floor-expand')){expand(b.closest('.tour-floor'),b.getAttribute('aria-expanded')!=='true');return;}if(b.dataset.node){goToNode(b.dataset.node);}});
+pano.addListener('changenode',sync);setInterval(sync,350);
+
+const mapHost=document.getElementById('tour-map-host'), mapTitle=document.getElementById('tour-map-title'), mapStatus=document.getElementById('tour-map-status');
+const mapDialog=document.getElementById('tour-map-dialog'), mapExpand=document.getElementById('tour-map-expand'), mapClose=document.getElementById('tour-map-close'), mapDialogBody=document.getElementById('tour-map-dialog-body'), mapDialogTitle=document.getElementById('tour-map-dialog-title');
+const mapHome=document.createComment('map home');mapHost.before(mapHome);
+function closeMap(){if(mapDialog.open)mapDialog.close();}
+function restoreMap(){mapHome.after(mapHost);}
+mapExpand.onclick=()=>{if(!mapHost.querySelector('svg')||mapDialog.open)return;mapDialogTitle.textContent=mapTitle.textContent;mapDialogBody.append(mapHost);try{mapDialog.showModal();mapDialogBody.scrollLeft=0;mapDialogBody.scrollTop=0;mapClose.focus();}catch(e){restoreMap();}};
+mapClose.onclick=closeMap;
+mapDialog.addEventListener('close',restoreMap);
+mapDialog.addEventListener('click',e=>{if(e.target===mapDialog){const r=mapDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeMap();}});
+const NS='http://www.w3.org/2000/svg', maps=new Map();
+const floorNodes=new Map();
+panel.querySelectorAll('.tour-floor').forEach((section,i)=>section.querySelectorAll('[data-nodes]').forEach(b=>b.dataset.nodes.split(' ').forEach(n=>floorNodes.set(n,i+1))));
+const knownNodes=new Set();
+let shownFloor=0, mapNode='', lastFloor=1, generation=0, hits=new Map(), loading=true;
+function markerId(id){const m=id.match(/^node[\s_-]*(\d+)$/i);return m?'node'+m[1]:null;}
+async function loadMap(f){
+ const response=await fetch('media/floor-'+f+'.svg');if(!response.ok)throw Error('HTTP '+response.status);
+ const doc=new DOMParser().parseFromString(await response.text(),'image/svg+xml');
+ if(doc.documentElement.localName!=='svg'||doc.querySelector('parsererror'))throw Error('Invalid SVG');
+ const root=doc.documentElement;
+ // Strip executable elements and event attributes before inserting SVG.
+ root.querySelectorAll('script,foreignObject,iframe,object,embed,animate,set,animateTransform,animateMotion').forEach(el=>el.remove());
+ [root,...root.querySelectorAll('*')].forEach(el=>{for(const a of [...el.attributes]){if(/^on/i.test(a.name)||((a.localName==='href')&&!/^(#|data:image\/(png|jpeg|gif|webp);base64,)/i.test(a.value)))el.removeAttributeNode(a);}});
+ const ids=new Set([...root.querySelectorAll('[id]')].map(e=>markerId(e.id)).filter(Boolean));
+ maps.set(f,{root,ids});
+}
+function showMap(f){
+ shownFloor=f;hits=new Map();mapHost.replaceChildren();mapTitle.textContent=f?'План — '+f+' этаж':'План этажа';mapDialogTitle.textContent=mapTitle.textContent;mapExpand.disabled=true;
+ if(!f){mapStatus.textContent='Для этой точки этаж не определён';return;}
+ const data=maps.get(f);if(!data){mapStatus.textContent=loading?'Загрузка карты…':'Не удалось загрузить floor-'+f+'.svg';return;}
+ const svg=document.importNode(data.root,true);svg.removeAttribute('width');svg.removeAttribute('height');svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+ mapHost.append(svg);mapExpand.disabled=false;
+ for(const el of svg.querySelectorAll('[id]')){
+  const n=markerId(el.id);if(!n||hits.has(n)||!knownNodes.has(n))continue;
+  el.classList.add('map-hit');el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label','Перейти к '+n);
+  const go=()=>{closeMap();restoreMap();goToNode(n);};el.addEventListener('click',go);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});hits.set(n,el);
+ }
+ mapNode='';
+}
+function updateMap(force=false){if(panel.hidden&&!mapDialog.open)return;const candidates=[...maps].filter(([i,m])=>m.ids.has(current)).map(([i])=>i);let f=candidates.length===1?candidates[0]:floorNodes.get(current);if(f)lastFloor=f;const selected=f||lastFloor;if(force||shownFloor!==selected||!mapHost.firstChild&&selected&&maps.has(selected))showMap(selected);if(mapNode===current&&!force)return;mapNode=current;hits.forEach((h,n)=>{h.classList.toggle('active',n===current);if(n===current)h.setAttribute('aria-current','location');else h.removeAttribute('aria-current');});const h=hits.get(current);if(h)mapStatus.textContent='Вы находитесь здесь';else if(maps.has(selected))mapStatus.textContent='Точка '+(current||'—')+' не отмечена на этом плане';}
+fetch('pano.xml?ts=70032150').then(r=>{if(!r.ok)throw Error();return r.text();}).then(s=>{const d=new DOMParser().parseFromString(s,'application/xml');d.querySelectorAll('panorama[id]').forEach(el=>knownNodes.add(el.id));}).catch(()=>floorNodes.forEach((_,n)=>knownNodes.add(n))).then(()=>Promise.allSettled([1,2,3].map(loadMap))).then(()=>{loading=false;updateMap(true);});
+setInterval(()=>updateMap(),350);toggle.addEventListener('click',()=>{if(!panel.hidden)updateMap(true);});
+
+if(new URLSearchParams(location.search).get('dev')!=='1')return;
+const $=id=>document.getElementById(id), output=$('dev-output'),status=$('dev-status');$('tour-dev-toggle').hidden=false;$('tour-dev-toggle').onclick=()=>$('tour-dev').hidden=!$('tour-dev').hidden;$('tour-dev').hidden=false;
+const key='res-tour-camera-new-20261216';let records=[];try{records=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(records))records=[];}catch(e){}
+function render(){output.value=JSON.stringify(records,null,2);try{localStorage.setItem(key,output.value);}catch(e){}status.textContent='Сохранено: '+records.length;}
+function capture(){sync();const r={node:current,pan:Number(pano.getPan()),tilt:Number(pano.getTilt()),fov:Number(pano.getFov())};if(!r.node||![r.pan,r.tilt,r.fov].every(Number.isFinite))return null;for(const k of ['pan','tilt','fov'])r[k]=Math.round(r[k]*100)/100;return r;}
+setInterval(()=>{try{const r=capture();if(r)$('dev-live').textContent=r.node+' | из '+(previous||'—')+'\nPAN '+r.pan+' / TILT '+r.tilt+' / FOV '+r.fov;}catch(e){$('dev-live').textContent='Камера ещё не готова';}},200);
+$('dev-save').onclick=()=>{try{const r=capture();if(!r)return; r.type=$('dev-type').value;if(r.type==='transition'){if(!previous){status.textContent='Сначала перейдите из другой панорамы';return;}r.from=previous;} records=records.filter(x=>!(x.node===r.node&&x.type===r.type&&x.from===r.from));records.push(r);render();}catch(e){status.textContent='Не удалось считать камеру';}};
+$('dev-copy').onclick=async()=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(output.value);}else{output.focus();output.select();if(!document.execCommand('copy'))throw Error();}status.textContent='Скопировано';}catch(e){output.focus();output.select();status.textContent='Нажмите Ctrl+C или Cmd+C';}};
+$('dev-clear').onclick=()=>{if(confirm('Удалить все сохранённые ракурсы?')){records=[];render();}};render();
+})();
+</script><dialog id="tour-intro" aria-labelledby="tour-intro-title"><h2 id="tour-intro-title">Как пользоваться 3D-туром</h2><ul><li>Зажмите левую кнопку мыши и двигайте её, чтобы осмотреться. На телефоне проведите пальцем по экрану.</li><li>Нажимайте на белые точки, чтобы перемещаться по пространству.</li><li>Выбирайте этажи и комнаты в меню навигации.</li><li>На карте можно увидеть своё местоположение, увеличить план и перейти к нужной точке.</li><li>Используйте колёсико мыши или жест двумя пальцами для приближения.</li></ul><button id="tour-intro-start" type="button">Начать экскурсию →</button></dialog><script>(function(){const d=document.getElementById('tour-intro');document.getElementById('tour-intro-start').onclick=()=>d.close();if(new URLSearchParams(location.search).get('dev')!=='1'&&!location.hash){if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','');}})();</script></body>
+</html>
