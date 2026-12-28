@@ -853,7 +853,7 @@ header,footer,#return,#tools,#pins,#wake{transition:opacity .32s ease}
 </main>
 <header>
  <div class="brand">
-  <button id="home" title="К ресепшену" aria-label="К ресепшену"><img src="logo.png" width="120" height="41" alt="RES SPACE"></button>
+  <button id="home" title="На сайт RES SPACE" aria-label="На сайт RES SPACE"><img src="logo.png" width="120" height="41" alt="RES SPACE"></button>
   <div class="panomark" aria-label="Тур 360 градусов">360°<svg viewBox="0 0 55 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 1C-5 5 1 11 19 12m14 0C53 11 60 5 44 1M16 8l5 4-6 2"/></svg></div>
  </div>
  <nav id="floors" class="glass" aria-label="Перейти на этаж"></nav>
@@ -4493,7 +4493,7 @@ viewer.addEventListener('click',e=>{if(performance.now()<ignoreTap){e.preventDef
 viewer.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 $('rotate').onclick=toggleSpin;$('center').onclick=resetCamera;
 $('retry').onclick=()=>go(...awaited);$('back').onclick=goBack;
-$('home').onclick=()=>go(startId);
+$('home').onclick=()=>{window.top.location.href='https://res-space.ru/';};
 $('collapse').onclick=()=>{
  const hidden=document.body.classList.toggle('minimal');
  $('collapse').setAttribute('aria-expanded',!hidden);
